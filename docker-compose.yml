@@ -33,9 +33,10 @@ services:
 
 
   frontend:
-    build: ./table-trail-frontend
-    env_file:
-      - .env
+    build:
+      context: ./table-trail-frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
     ports:
       - ${FRONTEND_PORT}
     depends_on:

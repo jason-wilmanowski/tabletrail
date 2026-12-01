@@ -212,7 +212,7 @@ cp .env.example .env   # then fill in the values
 docker-compose up --build
 ```
 
-This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`.
+This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173 (e.g. `FRONTEND_PORT=5173:5173`).
 
 To run the apps without Docker:
 
@@ -227,7 +227,7 @@ npm ci
 npm run dev
 ```
 
-The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`).
+The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`). It's baked in at build time, so after changing it in `.env` rebuild the frontend container (`docker-compose up --build frontend`).
 
 ### Database migrations
 
