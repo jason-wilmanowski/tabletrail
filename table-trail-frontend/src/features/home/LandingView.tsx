@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Database, Network, Layers, Sparkles, Download, Boxes, ArrowRight } from 'lucide-react'
+import { Database, Network, Layers, Link2, Download, Boxes, ArrowRight } from 'lucide-react'
 
 const FEATURES = [
   {
@@ -18,9 +18,9 @@ const FEATURES = [
     description: 'Understand foreign keys and system dependencies.',
   },
   {
-    icon: Sparkles,
-    title: 'AI Assistance',
-    description: 'AI-powered explanations of tables and relations.',
+    icon: Link2,
+    title: 'Custom Relations',
+    description: 'Link columns that have no foreign key and add a note.',
   },
   {
     icon: Download,
@@ -32,12 +32,6 @@ const FEATURES = [
     title: 'Multi Database Support',
     description: 'PostgreSQL, MySQL and MariaDB in one tool.',
   },
-]
-
-const ROADMAP = [
-  'AI Database Editing',
-  'Documentation Generation',
-  'Additional Database Systems',
 ]
 
 export function LandingView() {
@@ -63,17 +57,6 @@ export function LandingView() {
                   <p className="text-section">{title}</p>
                   <p className="text-body">{description}</p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-8 border-t border-border pt-6">
-          <p className="text-label mb-3">Coming Soon</p>
-          <ul className="space-y-1.5">
-            {ROADMAP.map((item) => (
-              <li key={item} className="text-body">
-                {item}
               </li>
             ))}
           </ul>

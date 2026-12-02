@@ -1,4 +1,4 @@
-import { Sparkles, Palette, SlidersHorizontal, Network } from 'lucide-react'
+import { Palette, SlidersHorizontal, Network } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import {
@@ -170,13 +170,6 @@ export const SETTINGS_CATEGORIES: SettingsCategoryDef[] = [
         ],
       },
     ],
-  },
-  {
-    id: 'ai-models',
-    label: 'AI Models',
-    icon: Sparkles,
-    description: 'Configure AI-powered explanations and database insights.',
-    sections: [],
   },
   {
     id: 'design',
