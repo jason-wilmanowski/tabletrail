@@ -17,4 +17,7 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
+RUN useradd --system --create-home tabletrail
+USER tabletrail
+
 CMD ["uvicorn", "table_trail_backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
