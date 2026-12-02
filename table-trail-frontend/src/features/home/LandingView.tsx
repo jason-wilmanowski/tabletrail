@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Database, Network, Layers, Sparkles, Download, Boxes, ArrowRight } from 'lucide-react'
+import { Database, Network, Layers, Link2, Download, Boxes, ArrowRight } from 'lucide-react'
 
 const FEATURES = [
   {
@@ -18,9 +18,9 @@ const FEATURES = [
     description: 'Understand foreign keys and system dependencies.',
   },
   {
-    icon: Sparkles,
-    title: 'AI Assistance',
-    description: 'AI-powered explanations of tables and relations.',
+    icon: Link2,
+    title: 'Custom Relations',
+    description: 'Link columns that have no foreign key and add a note.',
   },
   {
     icon: Download,
