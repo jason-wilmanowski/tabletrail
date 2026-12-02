@@ -34,12 +34,6 @@ const FEATURES = [
   },
 ]
 
-const ROADMAP = [
-  'AI Database Editing',
-  'Documentation Generation',
-  'Additional Database Systems',
-]
-
 export function LandingView() {
   const navigate = useNavigate()
 
@@ -63,17 +57,6 @@ export function LandingView() {
                   <p className="text-section">{title}</p>
                   <p className="text-body">{description}</p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-8 border-t border-border pt-6">
-          <p className="text-label mb-3">Coming Soon</p>
-          <ul className="space-y-1.5">
-            {ROADMAP.map((item) => (
-              <li key={item} className="text-body">
-                {item}
               </li>
             ))}
           </ul>
