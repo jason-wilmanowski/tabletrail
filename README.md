@@ -49,7 +49,6 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
   - **General** — relation delete confirmation, hover previews, export defaults, outdated-scan warning
   - **Design** — theme (system / dark / light), accent color, table node corners, monospace font
   - **Graph** — layout direction, edge style, minimap, zoom controls, background pattern, sidebar stats and search match counts, control sizes
-  - **AI Models** — placeholder for the planned AI features (see Roadmap)
 - Collapsible global navigation and hover-to-preview for saved databases
 
 ---
