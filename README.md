@@ -27,7 +27,7 @@ It's aimed at developers who need to:
 - **Persistent schema cache** — scanned structures are stored in their own database (not re-scanned on every request), organized as a layered schema: databases → tables → columns → constraints
 - **Full CRUD** for managed database connections (create via scan, read, update connection details, delete)
 - **Rescan** support to refresh an already-scanned database's structure — custom relations are kept, only those whose columns no longer exist are removed
-- **Export system** for scanned schemas, currently supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint); connection details (host, port, database name, username) are only included on request, the password never
+- **Export system** for scanned schemas, currently supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint)
 - **Custom column relations** — user-defined, column-to-column relations that are not real foreign keys, stored per database with a free color and an optional description, exposed through full CRUD endpoints; they reference columns by schema, table and column name, so they survive a rescan
 - **Encrypted credentials** — stored connection passwords are AES-GCM encrypted and never returned by the API
 - Structured service/repository layering with typed exceptions that each endpoint maps to an HTTP error
@@ -45,10 +45,7 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 - **Persistent graph layout** — tables moved manually in the graph keep their position; layouts are saved per database in the browser (localStorage) and restored on the next visit, while tables without a saved position fall back to the automatic Dagre layout
 - **Custom column relations** — in an edit mode, draw a relation between two columns, pick a color and add an optional note; custom relations are persisted via the backend and rendered visually distinct from real foreign-key edges
 - **Export from the UI** — download a scanned schema as JSON, Markdown, or PDF, with a configurable default format and an opt-in for connection details
-- **Settings** — stored per browser, only values you change are saved:
-  - **General** — relation delete confirmation, hover previews, export defaults, outdated-scan warning
-  - **Design** — theme (system / dark / light), accent color, table node corners, monospace font
-  - **Graph** — layout direction, edge style, minimap, zoom controls, background pattern, sidebar stats and search match counts, control sizes
+- **Settings** — general, design, and graph options, stored per browser (only values you change are saved)
 - Collapsible global navigation and hover-to-preview for saved databases
 
 ---
@@ -95,12 +92,11 @@ Client (Frontend / API consumer)
    FastAPI API layer
         ↓
    Service layer (scan, database, export)
-        ↓
-Repository layer ↔ Cache Database (PostgreSQL)
-        ↓
-  Scanner adapters (PostgreSQL / MySQL / MariaDB)
-        ↓
-   Target database being analyzed
+        ↓                          ↓
+Repository layer            Scanner adapters
+        ↕                   (PostgreSQL / MySQL / MariaDB)
+Cache Database                     ↓
+(PostgreSQL)                Target database being analyzed
 ```
 
 - **API layer** — request/response handling, input validation
@@ -198,7 +194,7 @@ Near-term frontend plans build on the current interface rather than starting fro
 
 ## Project Status
 
-TableTrail is under active development. The backend covers database scanning, structured persistence, custom relations, and multi-format export, and an interactive frontend exists for exploring and managing scanned databases, including search, custom relations, and a working settings area. Next up is the asynchronous processing and AI reasoning work described in the roadmap.
+TableTrail is under active development. Next up is the asynchronous processing and AI reasoning work described in the roadmap.
 
 ---
 
@@ -208,7 +204,7 @@ TableTrail is under active development. The backend covers database scanning, st
 git clone https://github.com/jason-wilmanowski/tabletrail.git
 cd tabletrail
 cp .env.example .env   # then fill in the values
-docker-compose up --build
+docker compose up --build
 ```
 
 This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173 (e.g. `FRONTEND_PORT=5173:5173`).
@@ -226,7 +222,7 @@ npm ci
 npm run dev
 ```
 
-The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`). It's baked in at build time, so after changing it in `.env` rebuild the frontend container (`docker-compose up --build frontend`).
+The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`). It's baked in at build time, so after changing it in `.env` rebuild the frontend container (`docker compose up --build frontend`).
 
 ### Database migrations
 
