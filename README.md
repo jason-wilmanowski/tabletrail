@@ -19,7 +19,7 @@ It's aimed at developers who need to:
 
 ---
 
-## Current Features
+## Features
 
 ### Backend
 
@@ -27,7 +27,7 @@ It's aimed at developers who need to:
 - **Persistent schema cache** — scanned structures are stored in their own database (not re-scanned on every request), organized as a layered schema: databases → tables → columns → constraints
 - **Full CRUD** for managed database connections (create via scan, read, update connection details, delete)
 - **Rescan** support to refresh an already-scanned database's structure — custom relations are kept, only those whose columns no longer exist are removed
-- **Export system** for scanned schemas, currently supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint)
+- **Export system** for scanned schemas, supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint)
 - **Custom column relations** — user-defined, column-to-column relations that are not real foreign keys, stored per database with one of six colors and an optional description, exposed through full CRUD endpoints; they reference columns by schema, table and column name, so they survive a rescan
 - **Encrypted credentials** — stored connection passwords are AES-GCM encrypted and never returned by the API
 - Structured service/repository layering with typed exceptions that each endpoint maps to an HTTP error
@@ -87,7 +87,7 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 
 ## Architecture
 
-TableTrail's backend is currently a **modular monolith**:
+TableTrail's backend is a **modular monolith**:
 
 ```text
 Client (Frontend / API consumer)
@@ -107,7 +107,7 @@ Cache Database                     ↓
 - **Repository layer** — encapsulates all database access to the cache database
 - **Scanner adapters** — dialect-specific logic for reading schema metadata from each supported database engine
 
-The frontend talks to this API as a standard REST client and does not currently share any code or process with the backend.
+The frontend talks to this API as a standard REST client and does not share any code or process with the backend.
 
 ---
 
@@ -139,9 +139,11 @@ All three formats are produced through the same export service, so adding a new 
 
 ## Roadmap
 
+The following ideas were not implemented before the project was completed. They're kept as a starting point for anyone who wants to build on TableTrail.
+
 ### AI Reasoning
 
-Planned: the ability to ask questions about a scanned database directly, e.g.
+Idea: the ability to ask questions about a scanned database directly, e.g.
 
 - "Which tables belong to a given business process?"
 - "How are these two tables related?"
@@ -152,7 +154,7 @@ This will require careful context-building so that only relevant schema informat
 
 ### AI Assistant (Frontend)
 
-Planned: an in-app AI assistant that serves as the user-facing side of the AI reasoning work above.
+Idea: an in-app AI assistant that serves as the user-facing side of the AI reasoning work above.
 
 - **Movable assistant window** — a floating window that can be dragged freely around the workspace, so it can sit next to the graph without blocking it. The AI reasoning conversation takes place inside this window.
 - **Configurable provider setup** — in the settings, users choose from a set of predefined API contracts, and select the model and the reasoning effort to use.
@@ -167,7 +169,7 @@ For longer-running operations (large database scans, AI reasoning over big schem
 - job management
 - event-driven processing
 
-is planned, replacing today's synchronous request/response scanning for large workloads.
+would replace today's synchronous request/response scanning for large workloads.
 
 ### Realtime Workflow
 
@@ -191,13 +193,13 @@ Delivered to the frontend via SSE or WebSockets.
 
 ### Frontend
 
-Near-term frontend plans build on the current interface rather than starting from scratch: the AI Models settings once AI reasoning lands, refining the table/column detail views further, and preparing the graph for the context needs of AI reasoning.
+Frontend ideas build on the current interface rather than starting from scratch: AI Models settings for the AI features, refining the table/column detail views further, and preparing the graph for the context needs of AI reasoning.
 
 ---
 
 ## Project Status
 
-TableTrail is under active development. Next up is the asynchronous processing and AI reasoning work described in the roadmap.
+TableTrail is **completed**. The features listed above are finished and tested, and the project is no longer actively developed. The roadmap documents ideas that were not implemented.
 
 ---
 
@@ -239,4 +241,4 @@ alembic upgrade head   # or just restart the API
 
 ## Contributing
 
-TableTrail is still an early-stage, actively developed project without an established contribution process yet. If you're interested in the project, feel free to open an issue to start a conversation — a more formal contribution guide will follow as the project matures.
+TableTrail is completed and not actively maintained, so pull requests and issues may not be answered. You're welcome to fork it and build on it under the terms of the MIT license.
