@@ -54,11 +54,13 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 
 ### Backend
 
-- Python
+- Python 3.12
 - FastAPI
 - Pydantic
-- SQLAlchemy (async)
+- SQLAlchemy (async for the cache database, sync for scanning)
+- Alembic (cache database migrations)
 - PostgreSQL (cache database)
+- psycopg2 / PyMySQL (drivers for the scanned databases)
 
 ### Export
 
@@ -77,8 +79,9 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 
 ### Infrastructure
 
-- Docker
-- Uvicorn
+- Docker / Docker Compose
+- Uvicorn (API)
+- nginx (serves the frontend build)
 
 ---
 
