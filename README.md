@@ -203,6 +203,8 @@ TableTrail is under active development. Next up is the asynchronous processing a
 
 ## Getting Started
 
+TableTrail is meant to run locally on your own machine and is optimized for **Docker Desktop** (macOS / Windows). Docker Compose is the supported setup: it pulls the images and installs all dependencies (Python packages, WeasyPrint's system libraries, the frontend build) on the first start. The API has **no authentication** — don't expose it to a network you don't trust.
+
 ```bash
 git clone https://github.com/jason-wilmanowski/tabletrail.git
 cd tabletrail
@@ -212,17 +214,14 @@ docker compose up --build
 
 This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173. The API has no authentication, so `.env.example` binds the API and frontend to localhost only (`127.0.0.1:8000:8000`, `127.0.0.1:5173:5173`); the cache database stays reachable from the network (`5432:5432`) and is protected by `POSTGRES_PASSWORD`.
 
-To run the apps without Docker:
+To scan a database running on your own machine, connect to it as `localhost`: the API runs in a container and rewrites `localhost` / `127.0.0.1` to `host.docker.internal`, which Docker Desktop provides.
 
-```bash
-# backend (from the repo root)
-pip install -r requirements-dev.txt
-uvicorn table_trail_backend.main:app --reload
+**Linux (Docker Engine without Docker Desktop):** `host.docker.internal` doesn't exist in containers by default. Add it to the `api` service in `docker-compose.yml` yourself:
 
-# frontend
-cd table-trail-frontend
-npm ci
-npm run dev
+```yaml
+  api:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 ```
 
 The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`). It's baked in at build time, so after changing it in `.env` rebuild the frontend container (`docker compose up --build frontend`).
