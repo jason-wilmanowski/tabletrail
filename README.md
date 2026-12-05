@@ -207,7 +207,7 @@ cp .env.example .env   # then fill in the values
 docker compose up --build
 ```
 
-This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173 (e.g. `FRONTEND_PORT=5173:5173`).
+This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173. The API has no authentication, so `.env.example` binds the API and frontend to localhost only (`127.0.0.1:8000:8000`, `127.0.0.1:5173:5173`); the cache database stays reachable from the network (`5432:5432`) and is protected by `POSTGRES_PASSWORD`.
 
 To run the apps without Docker:
 
