@@ -19,7 +19,7 @@ It's aimed at developers who need to:
 
 ---
 
-## Current Features
+## Features
 
 ### Backend
 
@@ -27,8 +27,8 @@ It's aimed at developers who need to:
 - **Persistent schema cache** — scanned structures are stored in their own database (not re-scanned on every request), organized as a layered schema: databases → tables → columns → constraints
 - **Full CRUD** for managed database connections (create via scan, read, update connection details, delete)
 - **Rescan** support to refresh an already-scanned database's structure — custom relations are kept, only those whose columns no longer exist are removed
-- **Export system** for scanned schemas, currently supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint)
-- **Custom column relations** — user-defined, column-to-column relations that are not real foreign keys, stored per database with a free color and an optional description, exposed through full CRUD endpoints; they reference columns by schema, table and column name, so they survive a rescan
+- **Export system** for scanned schemas, supporting **JSON**, **Markdown**, and **PDF** (PDF generated via Jinja2 templates rendered through WeasyPrint)
+- **Custom column relations** — user-defined, column-to-column relations that are not real foreign keys, stored per database with one of six colors and an optional description, exposed through full CRUD endpoints; they reference columns by schema, table and column name, so they survive a rescan
 - **Encrypted credentials** — stored connection passwords are AES-GCM encrypted and never returned by the API
 - Structured service/repository layering with typed exceptions that each endpoint maps to an HTTP error
 
@@ -54,11 +54,13 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 
 ### Backend
 
-- Python
+- Python 3.12
 - FastAPI
 - Pydantic
-- SQLAlchemy (async)
+- SQLAlchemy (async for the cache database, sync for scanning)
+- Alembic (cache database migrations)
 - PostgreSQL (cache database)
+- psycopg2 / PyMySQL (drivers for the scanned databases)
 
 ### Export
 
@@ -77,21 +79,22 @@ A developer-tool-styled web interface with dark and light themes, built as a sin
 
 ### Infrastructure
 
-- Docker
-- Uvicorn
+- Docker / Docker Compose
+- Uvicorn (API)
+- nginx (serves the frontend build)
 
 ---
 
 ## Architecture
 
-TableTrail's backend is currently a **modular monolith**:
+TableTrail's backend is a **modular monolith**:
 
 ```text
 Client (Frontend / API consumer)
         ↓
    FastAPI API layer
         ↓
-   Service layer (scan, database, export)
+   Service layer (scan, database, column relations, export)
         ↓                          ↓
 Repository layer            Scanner adapters
         ↕                   (PostgreSQL / MySQL / MariaDB)
@@ -100,11 +103,11 @@ Cache Database                     ↓
 ```
 
 - **API layer** — request/response handling, input validation
-- **Service layer** — orchestrates scanning, persistence, and export logic
+- **Service layer** — orchestrates scanning, persistence, custom relations, and export logic
 - **Repository layer** — encapsulates all database access to the cache database
 - **Scanner adapters** — dialect-specific logic for reading schema metadata from each supported database engine
 
-The frontend talks to this API as a standard REST client and does not currently share any code or process with the backend.
+The frontend talks to this API as a standard REST client and does not share any code or process with the backend.
 
 ---
 
@@ -136,9 +139,11 @@ All three formats are produced through the same export service, so adding a new 
 
 ## Roadmap
 
+The following ideas were not implemented before the project was completed. They're kept as a starting point for anyone who wants to build on TableTrail.
+
 ### AI Reasoning
 
-Planned: the ability to ask questions about a scanned database directly, e.g.
+Idea: the ability to ask questions about a scanned database directly, e.g.
 
 - "Which tables belong to a given business process?"
 - "How are these two tables related?"
@@ -149,7 +154,7 @@ This will require careful context-building so that only relevant schema informat
 
 ### AI Assistant (Frontend)
 
-Planned: an in-app AI assistant that serves as the user-facing side of the AI reasoning work above.
+Idea: an in-app AI assistant that serves as the user-facing side of the AI reasoning work above.
 
 - **Movable assistant window** — a floating window that can be dragged freely around the workspace, so it can sit next to the graph without blocking it. The AI reasoning conversation takes place inside this window.
 - **Configurable provider setup** — in the settings, users choose from a set of predefined API contracts, and select the model and the reasoning effort to use.
@@ -164,7 +169,7 @@ For longer-running operations (large database scans, AI reasoning over big schem
 - job management
 - event-driven processing
 
-is planned, replacing today's synchronous request/response scanning for large workloads.
+would replace today's synchronous request/response scanning for large workloads.
 
 ### Realtime Workflow
 
@@ -188,17 +193,19 @@ Delivered to the frontend via SSE or WebSockets.
 
 ### Frontend
 
-Near-term frontend plans build on the current interface rather than starting from scratch: the AI Models settings once AI reasoning lands, refining the table/column detail views further, and preparing the graph for the context needs of AI reasoning.
+Frontend ideas build on the current interface rather than starting from scratch: AI Models settings for the AI features, refining the table/column detail views further, and preparing the graph for the context needs of AI reasoning.
 
 ---
 
 ## Project Status
 
-TableTrail is under active development. Next up is the asynchronous processing and AI reasoning work described in the roadmap.
+TableTrail is **completed**. The features listed above are finished and tested, and the project is no longer actively developed. The roadmap documents ideas that were not implemented.
 
 ---
 
 ## Getting Started
+
+TableTrail is meant to run locally on your own machine and is optimized for **Docker Desktop** (macOS / Windows). Docker Compose is the supported setup: it pulls the images and installs all dependencies (Python packages, WeasyPrint's system libraries, the frontend build) on the first start. The API has **no authentication** — don't expose it to a network you don't trust.
 
 ```bash
 git clone https://github.com/jason-wilmanowski/tabletrail.git
@@ -209,17 +216,14 @@ docker compose up --build
 
 This starts the cache database (`db`), the API (`api`) and the frontend (`frontend`), all configured through `.env` — `DATABASE_URL` must use the `postgresql+asyncpg://` driver. The exposed ports come from `FASTAPI_PORT`, `POSTGRES_PORT` and `FRONTEND_PORT`. The frontend container serves a production build through nginx on port 5173. The API has no authentication, so `.env.example` binds the API and frontend to localhost only (`127.0.0.1:8000:8000`, `127.0.0.1:5173:5173`); the cache database stays reachable from the network (`5432:5432`) and is protected by `POSTGRES_PASSWORD`.
 
-To run the apps without Docker:
+To scan a database running on your own machine, connect to it as `localhost`: the API runs in a container and rewrites `localhost` / `127.0.0.1` to `host.docker.internal`, which Docker Desktop provides.
 
-```bash
-# backend (from the repo root)
-pip install -r requirements-dev.txt
-uvicorn table_trail_backend.main:app --reload
+**Linux (Docker Engine without Docker Desktop):** `host.docker.internal` doesn't exist in containers by default. Add it to the `api` service in `docker-compose.yml` yourself:
 
-# frontend
-cd table-trail-frontend
-npm ci
-npm run dev
+```yaml
+  api:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 ```
 
 The frontend reads the API base URL from `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`). It's baked in at build time, so after changing it in `.env` rebuild the frontend container (`docker compose up --build frontend`).
@@ -237,4 +241,4 @@ alembic upgrade head   # or just restart the API
 
 ## Contributing
 
-TableTrail is still an early-stage, actively developed project without an established contribution process yet. If you're interested in the project, feel free to open an issue to start a conversation — a more formal contribution guide will follow as the project matures.
+TableTrail is completed and not actively maintained, so pull requests and issues may not be answered. You're welcome to fork it and build on it under the terms of the MIT license.
