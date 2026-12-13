@@ -77,7 +77,6 @@ export interface SettingsCategoryDef {
   label: string
   icon: LucideIcon
   description: string
-  /** Empty = the category renders its "coming soon" state. */
   sections: SettingsSectionDef[]
 }
 
