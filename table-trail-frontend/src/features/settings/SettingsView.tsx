@@ -16,7 +16,7 @@ import type {
 
 /**
  * Detail page shared by every settings category: header, then its sections
- * as bordered cards (or a coming-soon note when a category has none).
+ * as bordered cards.
  */
 export function SettingsView({ category }: { category: SettingsCategoryDef }) {
   return (
@@ -26,17 +26,11 @@ export function SettingsView({ category }: { category: SettingsCategoryDef }) {
         <p className="text-body mt-1.5">{category.description}</p>
       </header>
 
-      {category.sections.length > 0 ? (
-        <div className="flex flex-col gap-8">
-          {category.sections.map((section) => (
-            <SettingsSection key={section.id} section={section} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-md border border-dashed border-border px-4 py-10 text-center">
-          <p className="text-body">No settings here yet — coming soon.</p>
-        </div>
-      )}
+      <div className="flex flex-col gap-8">
+        {category.sections.map((section) => (
+          <SettingsSection key={section.id} section={section} />
+        ))}
+      </div>
     </div>
   )
 }
