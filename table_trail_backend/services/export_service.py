@@ -23,7 +23,7 @@ class ExportService:
         # 1. prepare database structure
         database_raw = await self._prepare_export_data(export_details.database_id)
 
-        # 2. convert sql alchemy model zu pydantic model, connection details only on request
+        # 2. convert sql alchemy model to pydantic model, connection details only on request
         database = DatabaseExport.model_validate(database_raw)
         if not export_details.include_connection_details:
             database = database.without_connection_details()

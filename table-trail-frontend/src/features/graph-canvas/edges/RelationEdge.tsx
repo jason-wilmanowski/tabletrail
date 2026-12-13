@@ -25,7 +25,7 @@ import { useSettingValue } from '../../../store/settingsStore'
  * instead of a one-off `text-[9px]` — that size was smaller than the
  * 10px floor established everywhere else once the typography system
  * existed, which the accessibility requirements for this step flag as a
- * concern ("keine zu kleinen technischen Texte").
+ * concern ("no technical text that is too small").
  *
  * `data.offsetX`/`data.offsetY` (graph coordinate px, default 0) apply on
  * top of the computed `labelX`/`labelY` the same way `ColumnRelationEdge`'s

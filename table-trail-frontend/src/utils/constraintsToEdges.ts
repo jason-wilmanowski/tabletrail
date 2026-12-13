@@ -36,7 +36,7 @@ export type RelationEdgeType = Edge<RelationEdgeData, 'relation'>
  * pointing back at the table's own id. Filtering by type first means
  * that quirk never produces a bogus self-referencing edge here.
  *
- * Column-level accuracy ("Einschränkung der Genauigkeit" from Step 18)
+ * Column-level accuracy ("limited accuracy" from Step 18)
  * is intentionally not attempted — edges connect table node to table
  * node. `column_names` (added to unblock Step 16) could later anchor
  * edges to specific column rows once `TableNode` exposes per-column

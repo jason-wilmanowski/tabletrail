@@ -58,8 +58,8 @@ class MariaDBScanner(BaseScanner):
         return self._group_columns(result.fetchall())
 
     def _scan_constraints(self, conn: Connection) -> dict[TableKey, list[ScannedConstraint]]:
-        # MariaDB hat check_constraints erst ab 10.2 korrekt in information_schema
-        # Daher separater Query für CHECK constraints. column_position (last
+        # MariaDB only reports check_constraints correctly in information_schema
+        # from 10.2 on, hence a separate query for CHECK constraints. column_position (last
         # field, ignored by the grouping) keeps composite key columns in order.
         result = conn.execute(
             text(f"""
